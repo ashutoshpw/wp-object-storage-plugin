@@ -1,0 +1,21 @@
+{
+  "name": "ashutoshpw/wp-object-universal",
+  "description": "Universal S3-compatible Object Storage media offload for WordPress",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {"php": ">=8.2", "aws/aws-sdk-php": "^3.391"},
+  "require-dev": {
+    "brianhenryie/strauss": "^0.20",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.1",
+    "php-stubs/wordpress-stubs": "^6.8 || ^7.0",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "szepeviktor/phpstan-wordpress": "^2.0",
+    "wp-coding-standards/wpcs": "^3.2"
+  },
+  "autoload": {"psr-4": {"Ashutosh\\WPObject\\Universal\\": "src/"}},
+  "autoload-dev": {"psr-4": {"Ashutosh\\WPObject\\Universal\\Tests\\": "tests/"}},
+  "scripts": {"lint": "phpcs", "analyse": "phpstan analyse --memory-limit=1G", "test": "phpunit", "check": ["@lint", "@analyse", "@test"]},
+  "config": {"allow-plugins": {"dealerdirect/phpcodesniffer-composer-installer": true}, "sort-packages": true, "platform": {"php": "8.2.0"}},
+  "extra": {"strauss": {"target_directory": "vendor-prefixed", "namespace_prefix": "Ashutosh\\WPObject\\Universal\\Vendor\\", "classmap_prefix": "Ashutosh_WPObject_Universal_", "delete_vendor_packages": false}}
+}
