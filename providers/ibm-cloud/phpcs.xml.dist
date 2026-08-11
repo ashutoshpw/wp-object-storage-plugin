@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ruleset name="WP Object IBM Cloud Object Storage">
+	<description>Security and WordPress API standards for the plugin.</description>
+	<file>wp-object-ibm-cloud.php</file>
+	<file>src</file>
+	<exclude-pattern>vendor/*</exclude-pattern>
+	<exclude-pattern>vendor-prefixed/*</exclude-pattern>
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.WP.DeprecatedFunctions"/>
+	<rule ref="WordPress.WP.AlternativeFunctions"/>
+	<arg name="extensions" value="php"/>
+</ruleset>

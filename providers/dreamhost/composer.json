@@ -1,0 +1,48 @@
+{
+  "name": "ashutoshpw/wp-object-dreamhost",
+  "description": "Reliable WordPress media offload to DreamObjects.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.2",
+    "aws/aws-sdk-php": "^3.391"
+  },
+  "require-dev": {
+    "brianhenryie/strauss": "^0.19",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^11.5",
+    "squizlabs/php_codesniffer": "^3.13",
+    "wp-coding-standards/wpcs": "^3.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "WpObjectDreamhost\\": "src/"
+    }
+  },
+  "scripts": {
+    "prefix-dependencies": ["strauss", "@generate-prefixed-autoload"],
+    "generate-prefixed-autoload": "@php bin/generate-prefixed-autoload.php",
+    "lint": "phpcs --warning-severity=0",
+    "analyse": "phpstan analyse",
+    "test": "phpunit"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+	"platform": {
+	  "php": "8.2.0"
+	},
+    "sort-packages": true
+  },
+  "extra": {
+    "strauss": {
+      "target_directory": "vendor-prefixed",
+      "namespace_prefix": "WpObjectDreamhost\\Vendor\\",
+      "classmap_prefix": "WpObjectDreamhost_Vendor_",
+      "constant_prefix": "WP_OBJECT_DREAMHOST_",
+	  "classmap_output": true
+    }
+  }
+}

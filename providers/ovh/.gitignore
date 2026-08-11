@@ -1,0 +1,7 @@
+/vendor/
+/vendor-prefixed/
+/build/
+/.phpunit.cache/
+/.phpcs-cache
+/.phpstan-cache
+/.env

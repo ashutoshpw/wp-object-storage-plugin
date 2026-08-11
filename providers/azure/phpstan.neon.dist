@@ -1,0 +1,11 @@
+parameters:
+  level: 6
+  paths:
+    - src
+  bootstrapFiles:
+    - tests/phpstan-bootstrap.php
+  scanFiles:
+    - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+  excludePaths:
+    - vendor
+    - vendor-prefixed (?)

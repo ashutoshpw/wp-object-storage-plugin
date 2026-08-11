@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ruleset name="WP Object OVHcloud">
+  <file>wp-object-ovh.php</file><file>src</file>
+  <arg name="extensions" value="php"/><arg name="parallel" value="8"/><arg name="warning-severity" value="0"/>
+  <rule ref="WordPress">
+    <exclude name="WordPress.Files.FileName"/>
+    <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+    <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+    <exclude name="Squiz.Commenting"/>
+    <exclude name="Generic.Commenting.DocComment"/>
+    <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+    <exclude name="Generic.CodeAnalysis.EmptyStatement"/>
+    <exclude name="Universal.Operators.DisallowShortTernary"/>
+  </rule>
+  <config name="minimum_supported_wp_version" value="6.8"/>
+</ruleset>

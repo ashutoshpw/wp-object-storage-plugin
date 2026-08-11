@@ -1,0 +1,81 @@
+name: Provider checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: ${{ matrix.provider }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gcloud, ovh, aws, azure, dreamhost, scaleway, ibm-cloud]
+        php: ['8.2', '8.3', '8.4', '8.5']
+    defaults:
+      run:
+        working-directory: providers/${{ matrix.provider }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit --locked --abandoned=fail
+      - run: |
+          case "${{ matrix.provider }}" in
+            dreamhost|scaleway|ibm-cloud)
+              composer lint
+              composer analyse
+              composer test
+              ;;
+            *) composer check ;;
+          esac
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+
+  package:
+    name: Package ${{ matrix.provider }}
+    needs: quality
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gcloud, ovh, aws, azure, dreamhost, scaleway, ibm-cloud]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - name: Build provider ZIP
+        working-directory: providers/${{ matrix.provider }}
+        run: |
+          case "${{ matrix.provider }}" in
+            gcloud|ovh) bun run scripts/build.ts ;;
+            aws|azure) bun run scripts/build.mjs ;;
+            *) bun run bin/build.mjs ;;
+          esac
+      - name: Test ZIP integrity
+        working-directory: providers/${{ matrix.provider }}
+        run: |
+          zip=$(find build -maxdepth 1 -name '*.zip' -print -quit)
+          test -n "$zip"
+          unzip -t "$zip"
+          unzip -q "$zip" -d /tmp/wp-object-package
+          find /tmp/wp-object-package -name '*.php' -print0 | xargs -0 -n1 php -l
