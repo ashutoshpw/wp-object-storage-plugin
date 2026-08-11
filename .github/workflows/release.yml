@@ -1,0 +1,75 @@
+name: Release provider plugins
+
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to package and release
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package ${{ matrix.provider }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gcloud, ovh, aws, azure, dreamhost, scaleway, ibm-cloud, universal]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: oven-sh/setup-bun@v2
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - name: Build provider ZIP
+        working-directory: providers/${{ matrix.provider }}
+        run: |
+          case "${{ matrix.provider }}" in
+            gcloud|ovh|universal) bun run scripts/build.ts ;;
+            aws|azure) bun run scripts/build.mjs ;;
+            *) bun run bin/build.mjs ;;
+          esac
+      - name: Verify ZIP
+        working-directory: providers/${{ matrix.provider }}
+        run: |
+          zip=$(find build -maxdepth 1 -name '*.zip' -print -quit)
+          test -n "$zip"
+          unzip -t "$zip"
+          unzip -q "$zip" -d /tmp/wp-object-package
+          find /tmp/wp-object-package -name '*.php' -print0 | xargs -0 -n1 php -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wp-object-${{ matrix.provider }}
+          path: providers/${{ matrix.provider }}/build/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wp-object-*
+          path: dist
+          merge-multiple: true
+      - name: List release assets
+        run: ls -lh dist/*.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*.zip
